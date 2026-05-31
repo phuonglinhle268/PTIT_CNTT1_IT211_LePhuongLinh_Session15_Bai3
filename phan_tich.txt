@@ -1,0 +1,40 @@
+Phân tích logic
+
+Tại sao truy cập /products mà không cần đăng nhập?
+- Nguyên nhân: ứng dụng hiện tại chưa được tích hợp Spring Security.
+- Trong một ứng dụng Spring Boot thông thường, các Controller chỉ có nhiệm vụ nhận request
+và trả về dữ liệu
+- Nếu không có bất kỳ cơ chế bảo mật nào được cấu hình thì mọi request gửi đến
+các endpoint sẽ được xử lý trực tiếp.
+
+Khi người dùng truy cập: GET /products
+
+Request sẽ đi thẳng tới phương thức:
+@GetMapping("/products")
+public List<String> getAllProducts()
+=> trả về danh sách sản phẩm mà không trải qua bước kiểm tra danh tính người dùng.
+
+Do đó:
+- Không có bộ lọc bảo mật (Security Filter Chain).
+- Không có cơ chế đăng nhập.
+- Không có cơ chế xác thực người dùng.
+- Không có cơ chế phân quyền truy cập.
+- Không có bước Authentication
+
+Khi một request được gửi đến ứng dụng:
+
+Client -> Controller -> Response -> Hệ thống kiểm tra
+
+Do đó bất kỳ ai biết URL: http://localhost:8080/products
+đều có thể xem dữ liệu.
+-> Rủi ro bảo mật
+Nếu dữ liệu sản phẩm chứa:
+- Giá nhập hàng
+- Số lượng tồn kho
+- Thông tin nhà cung cấp
+- Danh mục hàng hóa nội bộ
+
+thì việc cho phép truy cập công khai có thể dẫn đến:
+- Rò rỉ dữ liệu kinh doanh.
+- Truy cập trái phép từ bên ngoài.
+- Khai thác thông tin phục vụ mục đích cạnh tranh không lành mạnh.
